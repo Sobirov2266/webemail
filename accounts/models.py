@@ -135,6 +135,10 @@ class DigitalKey(models.Model):
         AUTHENTICATION = "AUTHENTICATION", "Tizimga kirish"
         ENCRYPTION = "ENCRYPTION", "Xatlarni shifrlash"
 
+    class Algorithm(models.TextChoices):
+        ED25519 = "Ed25519", "Ed25519"
+        X25519 = "X25519", "X25519"
+
     user = models.ForeignKey(
         "User",
         on_delete=models.CASCADE,
@@ -158,7 +162,8 @@ class DigitalKey(models.Model):
 
     algorithm = models.CharField(
         max_length=50,
-        default="Ed25519",
+        choices=Algorithm.choices,
+        default=Algorithm.ED25519,
         verbose_name="Algoritm"
     )
 
@@ -201,10 +206,23 @@ class DigitalKey(models.Model):
 
         constraints = [
             models.UniqueConstraint(
-                fields=["user"],
+                fields=["user", "purpose"],
                 condition=Q(is_active=True),
-                name="one_active_key_per_user"
-            )
+                name="one_active_key_per_user_purpose"
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(
+                        purpose="AUTHENTICATION",
+                        algorithm="Ed25519",
+                    )
+                    | Q(
+                        purpose="ENCRYPTION",
+                        algorithm="X25519",
+                    )
+                ),
+                name="digital_key_purpose_algorithm_match",
+            ),
         ]
 
     def __str__(self):

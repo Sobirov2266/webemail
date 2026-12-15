@@ -6,3 +6,9 @@ db.sqlite3
 media/
 staticfiles/
 .idea/
+
+icryptercli.exe/
+icryptercli-python-demo/
+*.ilic
+*.pfx
+*.key
